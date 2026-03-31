@@ -15,5 +15,9 @@ pub fn subscribe(product_type: &str, subscriber: Json<Subscriber>) -> Json<Subsc
 
 #[delete("/<product_type>?<url>")]
 pub fn unsubscribe(product_type: &str, url: &str) -> Json<Option<Subscriber>> {
-
+    #[delete("/<product_type>?<url>")]
+    pub fn unsubscribe(product_type: &str, url: &str) -> Json<Option<Subscriber>> {
+        let result = NotificationService::unsubscribe(product_type, url);
+        Json(result)
+    }
 }
