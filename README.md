@@ -77,7 +77,44 @@ This is the place for you to write reflections:
 ### Mandatory (Publisher) Reflections
 
 #### Reflection Publisher-1
+1. In the Observer pattern, Subscriber is usually an interface. In our BambangShop case, do we still need an interface (or trait in Rust), or is a single Model struct enough?
+
+    In this specific tutorial, a struct is sufficient because we are only dealing with one type of subscriber—other Rocket web applications that receive notifications via HTTP. However, if we wanted to expand the system to support different notification methods (like Email, SMS, or Slack), using a Trait would be much better. It would allow the NotificationService to treat all subscribers the same way while each specific implementation handles the delivery logic differently.
+
+2. We used DashMap because id and url must be unique. Is using a Vec (list) sufficient, or is a DashMap necessary?
+
+    A Vec could work, but it would be inefficient. We would have to manually iterate through the list every time we wanted to check for a duplicate URL or remove a specific subscriber, which is an $O(n)$ operation. DashMap provides thread-safe, concurrent access and allows for $O(1)$ lookups, which is much more scalable as the number of subscribers grows.
+
+3. Since Rust enforces thread-safety, we used DashMap. Do we still need DashMap, or could we have implemented the Singleton pattern instead?
+
+    The way we used lazy_static combined with DashMap is essentially a thread-safe Singleton pattern. In Rust, we can't just have a global mutable HashMap because of the "no data races" rule. Even if we used a Singleton, we would still need a synchronization primitive like DashMap (or a Mutex<HashMap>) to safely allow multiple threads to add or notify subscribers at the same time.
 
 #### Reflection Publisher-2
+1. In standard MVC, the "Model" covers both storage and logic. Why did we separate "Service" and "Repository" from the Model in this project?
+
+    Separating them helps follow the Single Responsibility Principle. The Model just defines the data structure, the Repository handles how that data is stored/retrieved (the "database" logic), and the Service handles the business logic (like deciding when to send a notification). This makes the code much cleaner and easier to test because you can change how you store data without breaking your business rules.
+
+2. What would happen if we only used models? How would the interactions between Product, Subscriber, and Notification affect the code complexity?
+
+    The models would become "God Objects" that do everything. You'd end up with massive files where data definitions are mixed with networking code (sending HTTP requests) and data access logic. It would be very hard to track where a bug is happening and even harder to swap out components later.
+
+3. How has Postman helped you test your work? Are there specific features you found helpful for this project or your future Group Project?
+
+    Postman was essential for simulating the "client" side before the Receiver app was ready. Being able to save requests into collections and quickly change the JSON body saved a lot of time. For group projects, the environment variables feature is a lifesaver because you can switch between localhost and a deployed URL without editing every single request.
 
 #### Reflection Publisher-3
+1. The Observer pattern has "Push" and "Pull" models. Which variation did we use in this tutorial?
+
+    We used the Push model. The Publisher (Main App) actively sends the full Notification data to the subscribers via an HTTP POST request the moment a change occurs. The subscribers don't have to ask for updates; they just wait to receive them.
+
+2. What would be the advantages and disadvantages if we used the other variation (Pull) for this shop case?
+
+    If we used the Pull model, subscribers would periodically "poll" the Publisher to check for new products.
+
+    - Pros: The subscriber controls the flow and won't get overwhelmed if the Publisher is creating thousands of products a second.
+
+    - Cons: It creates high latency (you might find out about a product 5 minutes late) and wastes a lot of resources on the server by handling requests even when nothing has changed.
+
+3. What would happen to the program's performance and behavior if we decided not to use multi-threading for the notification process?
+
+    The performance would drop significantly. In a single-threaded "notify" loop, if one subscriber has a slow internet connection or their server is down, the Main App would "hang" and wait for that HTTP request to timeout before notifying the next person. This would block the entire shop from processing new product creations for everyone else.
