@@ -21,14 +21,7 @@ impl SubscriberRepository {
         subscriber
     }
 
-    // Lists all subscribers for a specific product type
-    pub fn list_all(product_type: &str) -> Vec<Subscriber> {
-        if SUBSCRIBERS.get(product_type).is_none() {
-            SUBSCRIBERS.insert(String::from(product_type), DashMap::new());
-        }
-        return SUBSCRIBERS.get(product_type).unwrap().iter()
-            .map(|f| f.value().clone()).collect();
-    }
+
 
     // Removes a subscriber from a specific product type
     pub fn delete(product_type: &str, url: &str) -> Option<Subscriber> {
