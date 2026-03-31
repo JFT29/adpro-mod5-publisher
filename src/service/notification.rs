@@ -9,4 +9,8 @@ impl NotificationService {
         let subscriber = Subscriber::new(url.to_string(), name.to_string());
         SubscriberRepository::add(product_type, subscriber)
     }
+
+    pub fn unsubscribe(product_type: &str, url: &str) -> Option<Subscriber> {
+        SubscriberRepository::delete(product_type, url)
+    }
 }
