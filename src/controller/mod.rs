@@ -11,7 +11,6 @@ pub fn route_stage() -> AdHoc {
                 product::list, 
                 product::read, 
                 product::delete,
-                product::edit // Ensure edit is included if you implemented it in service/product.rs
             ])
             .mount("/notifications", routes![
                 notification::subscribe,

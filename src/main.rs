@@ -10,8 +10,15 @@ use crate::controller::route_stage;
 
 #[launch]
 fn rocket() -> _ {
-    dotenv().ok();
     rocket::build()
-        .manage(reqwest::Client::builder().build().unwrap())
-        .attach(route_stage())
+        .mount("/product", routes![
+            crate::controller::product::list,
+            crate::controller::product::read,
+            crate::controller::product::create,
+            crate::controller::product::delete,
+        ])
+        .mount("/notifications", routes![
+            crate::controller::notification::subscribe,
+            crate::controller::notification::unsubscribe,
+        ])
 }
