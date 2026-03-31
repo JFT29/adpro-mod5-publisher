@@ -6,7 +6,11 @@ pub struct NotificationController;
 
 #[post("/<product_type>", data = "<subscriber>")]
 pub fn subscribe(product_type: &str, subscriber: Json<Subscriber>) -> Json<Subscriber> {
-
+    #[post("/<product_type>", data = "<subscriber>")]
+    pub fn subscribe(product_type: &str, subscriber: Json<Subscriber>) -> Json<Subscriber> {
+        let result = NotificationService::subscribe(product_type, &subscriber.url, &subscriber.name);
+        Json(result)
+    }
 }
 
 #[delete("/<product_type>?<url>")]
