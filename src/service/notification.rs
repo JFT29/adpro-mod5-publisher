@@ -18,7 +18,7 @@ impl NotificationService {
         let subscribers = SubscriberRepository::list_all(product_type);
         for subscriber in subscribers {
             let notification = Notification {
-                product_title: product.name.clone(),
+                product_title: product.title.clone(), // Changed from name to title
                 product_type: product_type.to_string(),
                 product_url: format!("http://localhost:8000/product/{}", product.id),
                 subscriber_name: subscriber.name.clone(),

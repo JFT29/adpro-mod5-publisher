@@ -6,3 +6,9 @@ pub struct Subscriber {
     pub url: String,
     pub name: String,
 }
+
+impl Subscriber {
+    pub fn new(url: String, name: String) -> Self {
+        Self { url, name }
+    }
+}
