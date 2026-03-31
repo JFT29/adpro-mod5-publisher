@@ -10,7 +10,16 @@ pub struct ProductService;
 impl ProductService {
     pub fn create(mut product: Product) -> Result<Product> {
         product.product_type = product.product_type.to_uppercase();
+        let product_type = product.product_type.clone(); // Capture type for notification
+        
         let product_result: Product = ProductRepository::add(product);
+
+        // TRIGGER NOTIFICATION
+        crate::service::notification::NotificationService::notify(
+            &product_type, 
+            "CREATED", 
+            product_result.clone()
+        );
 
         return Ok(product_result);
     }
@@ -39,6 +48,14 @@ impl ProductService {
             ));
         }
         let product: Product = product_opt.unwrap();
+        let product_type = product.product_type.clone();
+
+        // TRIGGER NOTIFICATION
+        crate::service::notification::NotificationService::notify(
+            &product_type, 
+            "DELETED", 
+            product.clone()
+        );
 
         return Ok(Json::from(product));
     }
